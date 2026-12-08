@@ -59,8 +59,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `STRAPI_URL`        | Strapi API base URL                                     |
 | `STRAPI_API_TOKEN`  | Strapi read-only API token                              |
 | `CALENDAR_URL`      | Calendar sync API URL                                   |
-| `NEXT_PUBLIC_GA_ID` | Google Analytics 4 measurement ID                       |
+| `NEXT_PUBLIC_GA_ID` | Google Analytics 4 measurement ID, set at build time    |
 | `SITE_URL`          | Canonical site URL (used in sitemap, OG tags, hreflang) |
+| `STRAPI_UPLOADS_PROXY` | Optional `/uploads` proxy destination, set at build time |
 
 See [.env.example](.env.example) for defaults.
 
@@ -69,30 +70,32 @@ See [.env.example](.env.example) for defaults.
 | Command         | Description                          |
 | --------------- | ------------------------------------ |
 | `npm run dev`   | Start dev server                     |
-| `npm run build` | Production build (static generation) |
+| `npm run build` | Production build                     |
 | `npm run start` | Serve production build               |
 | `npm run lint`  | Run ESLint                           |
 
 ## Deployment
 
-The Docker image contains the source code and dependencies. `next build` runs at **pod startup**, fetching content from Strapi and the calendar API. This means content updates in Strapi go live by restarting the pod — no image rebuild needed.
+The Docker image is built before deployment; the pod starts the prebuilt Next.js server. Strapi and calendar configuration is supplied at runtime. Content is fetched at runtime, with Strapi requests revalidated after 60 seconds.
+
+`NEXT_PUBLIC_GA_ID` is embedded in the client bundle at build time. Keep the CI build argument aligned with the Kubernetes `gaId` value.
+If the optional `STRAPI_UPLOADS_PROXY` rewrite is needed, pass its destination as a Docker build argument too; changing it at container startup does not update the rewrite.
 
 ### Docker
 
 ```bash
-docker build -t garmeres-frontend .
+docker build --build-arg NEXT_PUBLIC_GA_ID=G-D4DKCE7RH0 -t garmeres-frontend .
 docker run -p 3000:3000 \
   -e STRAPI_URL=https://strapi.balve.garmeres.com \
   -e STRAPI_API_TOKEN=your-token \
   -e CALENDAR_URL=https://balve-calendar.hel1.your-objectstorage.com \
   -e SITE_URL=https://garmeres.com \
-  -e NEXT_PUBLIC_GA_ID=G-D4DKCE7RH0 \
   garmeres-frontend
 ```
 
 ### CI/CD
 
-Pushing to `main` triggers a GitHub Actions workflow that builds the Docker image and pushes it to `ghcr.io/garmeres/garmeres-frontend`. No secrets are needed — the image only contains source code and dependencies.
+Pushing to `main` triggers a GitHub Actions workflow that builds the Docker image and pushes it to `ghcr.io/garmeres/garmeres-frontend`. The public analytics ID is a build argument; Strapi credentials are only supplied at runtime.
 
 ### Kubernetes
 

@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { getLocales, getPages, getBlogPosts } from "@/lib/strapi";
 
-const SITE_URL = process.env.SITE_URL!;
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+	await connection();
+	const SITE_URL = process.env.SITE_URL!;
 	const locales = await getLocales();
 	const localeCodes = locales.map((l) => l.code);
 

@@ -1,7 +1,5 @@
 import {
 	getBlogPostBySlug,
-	getBlogPosts,
-	getLocales,
 	getBlogPostSlugsForAllLocales,
 	extractDescriptionFromBlocks,
 } from "@/lib/strapi";
@@ -56,18 +54,6 @@ export async function generateMetadata({
 			card: result.data.thumbnail ? "summary_large_image" : "summary",
 		},
 	};
-}
-
-export async function generateStaticParams() {
-	const locales = await getLocales();
-	const params: { locale: string; slug: string }[] = [];
-	for (const locale of locales) {
-		const { data: posts } = await getBlogPosts(locale.code);
-		for (const post of posts) {
-			params.push({ locale: locale.code, slug: post.slug });
-		}
-	}
-	return params;
 }
 
 export default async function BlogPostPage({

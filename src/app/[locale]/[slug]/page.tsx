@@ -1,7 +1,5 @@
 import {
 	getPageBySlug,
-	getPages,
-	getLocales,
 	getPageSlugsForAllLocales,
 	extractDescriptionFromBody,
 } from "@/lib/strapi";
@@ -53,18 +51,6 @@ export async function generateMetadata({
 			],
 		},
 	};
-}
-
-export async function generateStaticParams() {
-	const locales = await getLocales();
-	const params: { locale: string; slug: string }[] = [];
-	for (const locale of locales) {
-		const { data: pages } = await getPages(locale.code);
-		for (const page of pages) {
-			params.push({ locale: locale.code, slug: page.slug });
-		}
-	}
-	return params;
 }
 
 export default async function DynamicPage({

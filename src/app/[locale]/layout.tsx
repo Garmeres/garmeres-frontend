@@ -5,11 +5,6 @@ import { Header } from "@/components/header";
 import { CookieConsent } from "@/components/cookie-consent";
 import "../globals.css";
 
-export async function generateStaticParams() {
-	const locales = await getLocales();
-	return locales.map((locale) => ({ locale: locale.code }));
-}
-
 export default async function LocaleLayout({
 	children,
 	params,
